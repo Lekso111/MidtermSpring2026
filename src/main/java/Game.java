@@ -16,6 +16,8 @@ public class Game {
     private int direction = 1;
     private String upCard = "";
     private String calledColor = "";
+    private int lastRoundWinner = -1;
+    private int lastRoundPoints = 0;
     private boolean quiet;
     private Random random;
     private Deck deck;
@@ -82,6 +84,14 @@ public class Game {
         return playerNames;
     }
 
+    public int getLastRoundWinner() {
+        return lastRoundWinner;
+    }
+
+    public int getLastRoundPoints() {
+        return lastRoundPoints;
+    }
+
     public void playGame() {
         Deck.buildStandardDeck(drawPile);
         Collections.shuffle(drawPile, random);
@@ -101,6 +111,8 @@ public class Game {
         }
         calledColor = "";
         direction = 1;
+        lastRoundWinner = -1;
+        lastRoundPoints = 0;
         currentPlayer = random.nextInt(playerNames.size());
 
         LOG.info("Game start: " + playerNames.size() + " players " + playerNames
@@ -193,6 +205,8 @@ public class Game {
                 if (hand.size() == 0) {
                     int points = CardRules.scoreOpponentHands(hands, currentPlayer);
                     scores[currentPlayer] += points;
+                    lastRoundWinner = currentPlayer;
+                    lastRoundPoints = points;
                     LOG.info("Round end: " + name + " emptied their hand and scored " + points
                             + " points (total " + scores[currentPlayer] + ")");
                     if (!quiet) {

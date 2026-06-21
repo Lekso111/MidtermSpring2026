@@ -90,7 +90,19 @@ java -jar target/uno-cli.jar --human --bots 2 --games 1
 ```
 
 Available arguments: `--bots N`, `--games N`, `--human`, `--quiet`, `--seed N`,
-`--self-test`, `--help`.
+`--report`, `--limit N`, `--no-persist`, `--self-test`, `--help`.
+
+### View game history / statistics
+
+Completed games are saved to a local database (see
+[`docs/database.md`](docs/database.md)). View the reports with:
+
+```bash
+java -jar target/uno-cli.jar --report
+java -jar target/uno-cli.jar --report --limit 5
+```
+
+This prints recent games, player win counts, and highest scores.
 
 ### Docker build
 
@@ -132,6 +144,17 @@ The game uses `java.util.logging`. Important events are logged to
 
 Logs are written to the log file only, so normal player-facing CLI output on
 the console stays clean and readable.
+
+## Persistence (Database)
+
+Game results are persisted with **Hibernate ORM (JPA)** into an embedded **H2**
+database (`./data/uno.mv.db`). Players, games, rounds, per-player scores, the
+winner, and timestamps are all stored, and three report queries are available
+via `--report`. Tests run against an isolated in-memory H2 database.
+
+Full details (schema, configuration, credentials/overrides, how to run the
+persistence tests, and how to view statistics) are in
+[`docs/database.md`](docs/database.md).
 
 ## Card Input Examples
 

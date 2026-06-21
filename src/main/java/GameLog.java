@@ -9,13 +9,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
-/**
- * Centralized logging setup using {@code java.util.logging}.
- *
- * Logs are written to {@code logs/uno.log} so that diagnostic output does not
- * clutter the player-facing CLI (which uses {@code System.out}). Only the game
- * directory is referenced, so no sensitive or machine-specific paths are logged.
- */
 public final class GameLog {
 
     private static volatile boolean configured = false;
@@ -48,8 +41,6 @@ public final class GameLog {
             fileHandler.setLevel(Level.INFO);
             root.addHandler(fileHandler);
         } catch (IOException e) {
-            // Fall back to console (stderr) so logging still works even if the
-            // log file cannot be created. CLI gameplay output uses stdout.
             ConsoleHandler consoleHandler = new ConsoleHandler();
             consoleHandler.setLevel(Level.INFO);
             root.addHandler(consoleHandler);
