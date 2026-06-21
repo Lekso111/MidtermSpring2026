@@ -1,0 +1,8 @@
+target/
+logs/
+out/
+.git/
+.idea/
+*.iml
+.vscode/
+KIUJava2026/

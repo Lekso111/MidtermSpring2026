@@ -1,6 +1,4 @@
 #!/usr/bin/env sh
 set -eu
 
-scripts/compile.sh
-java -cp out Main "$@"
-
+./mvnw -B -q compile exec:java -Dexec.args="$*"
