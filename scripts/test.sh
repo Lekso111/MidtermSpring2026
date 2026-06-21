@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
 set -eu
 
-scripts/compile.sh
-java -cp out CharacterizationTests
+# Runs the characterization tests through Maven (JUnit + Surefire).
+./mvnw -B test

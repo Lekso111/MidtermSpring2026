@@ -1,6 +1,5 @@
 #!/usr/bin/env sh
 set -eu
 
-scripts/compile.sh
-java -cp out Main "$@"
-
+# Runs the game through Maven, forwarding any CLI arguments.
+./mvnw -B -q compile exec:java -Dexec.args="$*"

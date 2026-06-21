@@ -1,28 +1,139 @@
 # Midterm UNO CLI
 
-This is a standalone CLI UNO-like game.
+A standalone command-line UNO-like game written in Java.
 
-The code is written as plausible feature-grown Java: almost everything lives in one procedural `Main` class. It works, but it has mixed responsibilities, duplicated rule logic, primitive-heavy card handling, global state, and condition-heavy gameplay code. The goal is to refactor it safely, not rewrite it.
+This repository is set up as a standard **Maven** project with automated tests,
+logging of important game events, and Docker support.
 
-## Compile
+## Requirements
 
-```bash
-scripts/compile.sh
+- Java 21 (JDK)
+- Maven is **not** required to be installed: a Maven Wrapper (`mvnw` / `mvnw.cmd`)
+  is included and will download the correct Maven version automatically.
+- Docker (optional, only for the Docker workflow)
+
+> On Linux/macOS use `./mvnw`. On Windows use `.\mvnw.cmd` (or `mvnw.cmd`).
+> If you already have Maven installed, you can replace `./mvnw` with `mvn`.
+
+## Project Layout
+
+```text
+pom.xml                 Maven build configuration
+Dockerfile              Multi-stage build + run image
+src/main/java/          Application source (default package)
+src/test/java/          JUnit 5 tests
 ```
 
-## Run Bot Games
+The main class is `Main`.
+
+## Command Reference
+
+### Local build
 
 ```bash
-scripts/run.sh --bots 3 --games 5 --quiet
+./mvnw clean compile
 ```
 
-## Run Interactive Game
+Windows:
+
+```powershell
+.\mvnw.cmd clean compile
+```
+
+### Local test
+
+Runs the JUnit suite, which executes all existing characterization checks
+through Maven Surefire (no manual classpath setup).
 
 ```bash
-scripts/run.sh --human --bots 2 --games 1
+./mvnw test
 ```
 
-Card input examples:
+Windows:
+
+```powershell
+.\mvnw.cmd test
+```
+
+### Package creation
+
+Produces the executable jar at `target/uno-cli.jar` (runs tests first).
+
+```bash
+./mvnw clean package
+```
+
+Windows:
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+### Local run
+
+Run the packaged jar:
+
+```bash
+java -jar target/uno-cli.jar --bots 3 --games 1 --quiet
+```
+
+Or run directly through Maven without packaging:
+
+```bash
+./mvnw -q compile exec:java -Dexec.args="--bots 3 --games 1 --quiet"
+```
+
+Interactive game vs. bots:
+
+```bash
+java -jar target/uno-cli.jar --human --bots 2 --games 1
+```
+
+Available arguments: `--bots N`, `--games N`, `--human`, `--quiet`, `--seed N`,
+`--self-test`, `--help`.
+
+### Docker build
+
+```bash
+docker build -t uno-cli .
+```
+
+### Docker run
+
+Non-interactive bot game (uses the image default arguments):
+
+```bash
+docker run --rm uno-cli
+```
+
+Pass custom arguments:
+
+```bash
+docker run --rm uno-cli --bots 4 --games 3 --quiet
+```
+
+Interactive game (allocate a TTY so the game can read your input):
+
+```bash
+docker run --rm -it uno-cli --human --bots 2 --games 1
+```
+
+## Logging
+
+The game uses `java.util.logging`. Important events are logged to
+`logs/uno.log` (created on first run):
+
+- game start
+- player turn
+- card played
+- card drawn
+- invalid input
+- round/game end
+
+Logs are written to the log file only, so normal player-facing CLI output on
+the console stays clean and readable.
+
+## Card Input Examples
 
 ```text
 R5   red 5
@@ -34,38 +145,6 @@ W4   wild draw four
 draw draw a card
 ```
 
-## Characterization Checks
-
-```bash
-scripts/test.sh
-```
-
-## Submission
-
-Submit your work through GitHub:
-
-1. Fork this repository to your GitHub account.
-2. Clone your fork locally.
-3. Complete the midterm work in your fork.
-4. Commit your changes with clear commit messages.
-5. Push your branch to GitHub.
-6. Open a pull request from your fork back to the original repository.
-
-Your pull request must include:
-
-* refactored source code
-* characterization tests
-* `docs/refactoring-report.md`
-* `docs/extension-readiness.md`
-
-Do not submit a zip file instead of a pull request unless the instructor explicitly asks for it.
-
 ## Rules
 
 See `docs/rules.html` for the implemented game rules.
-
-## Midterm Materials
-
-* `docs/midterm-exam.md`: midterm brief
-* `docs/rubric.md`: grading rubric
-* `docs/refactoring-guide.md`: suggested refactoring path

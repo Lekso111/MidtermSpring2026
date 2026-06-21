@@ -1,6 +1,5 @@
 #!/usr/bin/env sh
 set -eu
 
-rm -rf out
-mkdir -p out
-javac -d out src/*.java test/*.java
+# Delegates to the Maven build (standard layout under src/main/java).
+./mvnw -B compile

@@ -1,7 +1,9 @@
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.logging.Logger;
 
 public class ConsoleView {
+    private static final Logger LOG = GameLog.get(ConsoleView.class);
     private Scanner scanner;
 
     public ConsoleView() {
@@ -27,9 +29,11 @@ public class ConsoleView {
                     if (CardRules.isLegal(hand.get(i), upCard, calledColor)) {
                         return i;
                     }
+                    LOG.warning("Invalid input: illegal card '" + input + "' on up card " + upCard);
                     System.out.println("That card is not legal.");
                 }
             }
+            LOG.warning("Invalid input: unrecognized card selection '" + input + "'");
             System.out.println("Card not found.");
         }
     }
