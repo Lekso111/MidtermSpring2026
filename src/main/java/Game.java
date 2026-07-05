@@ -54,6 +54,22 @@ public class Game {
         return quiet;
     }
 
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public void setCurrentPlayer(int index) {
+        currentPlayer = index;
+    }
+
+    public int getDirection() {
+        return direction;
+    }
+
+    public ArrayList<String> getHand(int index) {
+        return hands.get(index);
+    }
+
     public void advanceTurn() {
         currentPlayer = TurnOrder.advance(currentPlayer, direction, playerNames.size());
     }
@@ -198,8 +214,28 @@ public class Game {
                     }
                 }
 
-                if (hand.size() == 1 && !quiet) {
-                    view.printUno(name);
+                if (UnoRules.isUno(hand.size())) {
+                    boolean calledUno;
+                    if (humanPlayers.get(currentPlayer).booleanValue()) {
+                        calledUno = view.askUnoCall();
+                    } else {
+                        calledUno = true;
+                    }
+                    if (UnoRules.penaltyApplies(hand.size(), calledUno)) {
+                        for (int p = 0; p < UnoRules.PENALTY_CARDS; p++) {
+                            hand.add(deck.draw());
+                        }
+                        LOG.info("UNO penalty: " + name + " failed to call UNO and drew "
+                                + UnoRules.PENALTY_CARDS + " cards (hand size " + hand.size() + ")");
+                        if (!quiet) {
+                            view.printUnoPenalty(name, UnoRules.PENALTY_CARDS);
+                        }
+                    } else {
+                        LOG.info("UNO call: " + name + " called UNO");
+                        if (!quiet) {
+                            view.printUno(name);
+                        }
+                    }
                 }
 
                 if (hand.size() == 0) {

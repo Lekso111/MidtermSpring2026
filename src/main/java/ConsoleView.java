@@ -64,6 +64,16 @@ public class ConsoleView {
         return answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes");
     }
 
+    public boolean askUnoCall() {
+        System.out.print("You are down to one card. Call UNO? y/n: ");
+        String answer = scanner.nextLine();
+        return answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes");
+    }
+
+    public void printUnoPenalty(String playerName, int count) {
+        System.out.println(playerName + " forgot to call UNO and draws " + count + " penalty cards.");
+    }
+
     public void printTurnHeader(String upCard, String calledColor, String playerName, ArrayList<String> hand) {
         System.out.println("\nUp card: " + upCard + (calledColor.equals("") ? "" : " called " + calledColor));
         System.out.println(playerName + " hand: " + joinHand(hand));
@@ -107,6 +117,18 @@ public class ConsoleView {
 
     public void printGameHeader(int gameNumber) {
         System.out.println("\n=== Game " + gameNumber + " ===");
+    }
+
+    public void printRoundScores(ArrayList<String> playerNames, int[] scores) {
+        System.out.println("Scores so far:");
+        for (int i = 0; i < playerNames.size(); i++) {
+            System.out.println("  " + playerNames.get(i) + ": " + scores[i]);
+        }
+    }
+
+    public void printMatchWinner(String playerName, int score, int target) {
+        System.out.println("\n" + playerName + " reaches " + score + " points (target " + target
+                + ") and wins the match!");
     }
 
     public void printFinalScores(ArrayList<String> playerNames, int[] scores) {

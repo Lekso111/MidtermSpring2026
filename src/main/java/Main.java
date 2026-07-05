@@ -17,6 +17,7 @@ public class Main {
         boolean report = false;
         boolean persist = true;
         int reportLimit = 10;
+        int target = 0;
         long seed = System.currentTimeMillis();
 
         for (int i = 0; i < args.length; i++) {
@@ -24,6 +25,8 @@ public class Main {
                 bots = Integer.parseInt(args[++i]);
             } else if (args[i].equals("--games") && i + 1 < args.length) {
                 games = Integer.parseInt(args[++i]);
+            } else if (args[i].equals("--target") && i + 1 < args.length) {
+                target = Integer.parseInt(args[++i]);
             } else if (args[i].equals("--human")) {
                 human = true;
             } else if (args[i].equals("--quiet")) {
@@ -67,14 +70,38 @@ public class Main {
         LocalDateTime startedAt = LocalDateTime.now();
         List<RoundResult> rounds = new ArrayList<>();
 
-        for (int g = 1; g <= games; g++) {
-            if (!quiet) {
-                view.printGameHeader(g);
+        if (target > 0) {
+            int roundNumber = 0;
+            int guard = 0;
+            while (!ScoreBoard.targetReached(game.getScores(), game.getPlayerCount(), target) && guard < 1000) {
+                guard++;
+                roundNumber++;
+                if (!quiet) {
+                    view.printGameHeader(roundNumber);
+                }
+                game.playGame();
+                int winnerIndex = game.getLastRoundWinner();
+                String winnerName = winnerIndex >= 0 ? game.getPlayerNames().get(winnerIndex) : null;
+                rounds.add(new RoundResult(roundNumber, winnerName, game.getLastRoundPoints(), LocalDateTime.now()));
+                if (!quiet) {
+                    view.printRoundScores(game.getPlayerNames(), game.getScores());
+                }
             }
-            game.playGame();
-            int winnerIndex = game.getLastRoundWinner();
-            String winnerName = winnerIndex >= 0 ? game.getPlayerNames().get(winnerIndex) : null;
-            rounds.add(new RoundResult(g, winnerName, game.getLastRoundPoints(), LocalDateTime.now()));
+            int championIndex = ScoreBoard.leader(game.getScores(), game.getPlayerCount());
+            if (championIndex >= 0 && !quiet) {
+                view.printMatchWinner(game.getPlayerNames().get(championIndex),
+                        game.getScores()[championIndex], target);
+            }
+        } else {
+            for (int g = 1; g <= games; g++) {
+                if (!quiet) {
+                    view.printGameHeader(g);
+                }
+                game.playGame();
+                int winnerIndex = game.getLastRoundWinner();
+                String winnerName = winnerIndex >= 0 ? game.getPlayerNames().get(winnerIndex) : null;
+                rounds.add(new RoundResult(g, winnerName, game.getLastRoundPoints(), LocalDateTime.now()));
+            }
         }
 
         LocalDateTime finishedAt = LocalDateTime.now();
@@ -95,6 +122,7 @@ public class Main {
         System.out.println("Usage: uno-cli [options]");
         System.out.println("  --bots N        number of bot players (default 3)");
         System.out.println("  --games N       number of games/rounds to play (default 1)");
+        System.out.println("  --target N      play rounds until a player reaches N points (e.g. 500)");
         System.out.println("  --human         add a human player");
         System.out.println("  --quiet         suppress per-turn output");
         System.out.println("  --seed N        random seed");

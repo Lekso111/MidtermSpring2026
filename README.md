@@ -1,9 +1,16 @@
-# Midterm UNO CLI
+# UNO CLI
 
-A standalone command-line UNO-like game written in Java.
+A standalone command-line UNO game written in Java.
 
 This repository is set up as a standard **Maven** project with automated tests,
 logging of important game events, and Docker support.
+
+It implements a fuller set of UNO rules (deck composition, legal-play
+validation, Skip, Reverse, Draw Two, Wild, Wild Draw Four, draw/pass, UNO call
+and missed-UNO penalty, round scoring, and a multi-round play-to-target match).
+The supported rules and variants are documented in
+[`docs/rules-supported.md`](docs/rules-supported.md), and the project write-up is
+in [`docs/final-report.md`](docs/final-report.md).
 
 ## Requirements
 
@@ -89,8 +96,27 @@ Interactive game vs. bots:
 java -jar target/uno-cli.jar --human --bots 2 --games 1
 ```
 
-Available arguments: `--bots N`, `--games N`, `--human`, `--quiet`, `--seed N`,
-`--report`, `--limit N`, `--no-persist`, `--self-test`, `--help`.
+Play a full multi-round match to a target score (500 points):
+
+```bash
+java -jar target/uno-cli.jar --human --bots 2 --target 500
+```
+
+Available arguments: `--bots N`, `--games N`, `--target N`, `--human`,
+`--quiet`, `--seed N`, `--report`, `--limit N`, `--no-persist`, `--self-test`,
+`--help`.
+
+- `--games N` plays a fixed number of rounds (default 1).
+- `--target N` plays rounds until a player reaches `N` points, then declares the
+  match winner. When `--target` is set it takes precedence over `--games`.
+
+### How to play a turn
+
+On your turn you see the up card, any called color, and your hand with indexes
+(for example `0:R5 1:YS 2:W`). Enter a card index, a card code (`YS`), or `draw`.
+If a drawn card is playable you are asked whether to play it. After a Wild or
+Wild Draw Four you choose a color (`R/Y/G/B`). When you are down to one card you
+are asked to call UNO; declining draws two penalty cards.
 
 ### View game history / statistics
 
@@ -170,4 +196,5 @@ draw draw a card
 
 ## Rules
 
-See `docs/rules.html` for the implemented game rules.
+See [`docs/rules-supported.md`](docs/rules-supported.md) for the implemented game
+rules, variants, and simplifications.
